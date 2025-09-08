@@ -1,0 +1,25 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: game-backend
+    ports:
+      - "8008:8008"
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ui
+      dockerfile: Dockerfile
+      args:
+        # This is used at UI build time by Vite to set the WebSocket endpoint
+        VITE_URL_WS: ws://localhost:8008/ws
+    container_name: game-ui
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
