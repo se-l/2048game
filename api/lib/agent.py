@@ -8,20 +8,11 @@ from api.lib.board_simulated import BoardSimulated
 from api.lib.direction import Direction
 
 
-def apply_move(board: Board, direction) -> Tuple[Board, float, bool]:
-    if not board.can_move(direction):
-        return None, None, False
-    else:
-        child = board.__copy__()
-        child.collapse(direction)
-        gained = board.merge(direction)
-        return child, gained, True
-
 def is_terminal(board: Board):
     return not any(board.can_move(d) for d in Direction)
 
 def evaluate(board: Board):
-    """This is from GPT-5 mostly"""
+    """This is from GPT-5"""
     a = board.grid
     # Simple, fast heuristic:
     empties = np.count_nonzero(a == 0)
@@ -46,6 +37,7 @@ def expectimax(board, depth, boardsSimulated):
     if depth == 0 or is_terminal(board):
         return evaluate(board), None, boardsSimulated
 
+    # Getting all possible child boards at once along with probability of occurence
     children: List[BoardSimulated] = board.board_children()
     boardsSimulated += len(children)
 
@@ -58,16 +50,15 @@ def expectimax(board, depth, boardsSimulated):
         # Expected value over this direction’s chance outcomes
         exp_val = 0.0
         for child in group:
-            # Recurse to next level
             v, _, boardsSimulated = expectimax(child.board, depth - 1, boardsSimulated)
 
-            exp_val += child.p * v
+            exp_val += child.p * v  # weighted score
 
         if exp_val > best_val:
-            best_val, best_move = exp_val, d
+            best_val, best_move = exp_val, d  # best direction. Move with highest expected value.
 
     if best_move is None:
-        # No legal directions found (should be handled by is_terminal, but just in case)
+        # Shouldn't come up - handled above checking for terminal move
         return evaluate(board), None, boardsSimulated
 
     return best_val, best_move, boardsSimulated

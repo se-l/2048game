@@ -16,7 +16,7 @@ services:
       dockerfile: Dockerfile
       args:
         # This is used at UI build time by Vite to set the WebSocket endpoint
-        VITE_URL_WS: ws://localhost:8008/ws
+        VITE_URL_WS: wss://localhost:8008/ws
     container_name: game-ui
     ports:
       - "8080:80"
